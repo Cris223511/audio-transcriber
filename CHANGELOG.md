@@ -6,16 +6,15 @@ El formato sigue la convención de [Keep a Changelog](https://keepachangelog.com
 
 ## 2.0.0 (2026-12-07)
 
-- **Uso general.** Se quitaron las frases de tono judicial del texto de muestra del decodificador («¿Está usted de acuerdo?», «el informe dice conforme») y las referencias a audiencias. La aplicación está pensada para reuniones, clases, entrevistas o videos, y la guía que recibe Whisper es neutra. Las letras y signos que se protegen siguen siendo exactamente los mismos.
+- **Uso general.** Pensado para reuniones, clases, entrevistas, videos o cualquier grabación en español. La guía que recibe Whisper es neutra y solo marca el estilo: puntuación y mayúsculas correctas.
 - **Palabras clave.** Un campo opcional para escribir nombres propios, siglas o términos técnicos. Whisper los recibe como pista en cada tramo de 30 segundos y los escribe bien. El campo se guarda con los demás ajustes.
-- **Más formatos de entrada.** Además de MP3 y MP4 se aceptan M4A, WAV, OGG, Opus, WebM, FLAC, AAC, MOV y MKV.
-- **Sin guiones largos.** Los guiones largos que Whisper escribe a veces se cambian por puntuación simple: entre dos números quedan como guion normal («10-12») y una frase entre guiones largos queda entre comas. La interfaz y los PDF tampoco los usan.
-- **Logo propio.** Un logo nuevo en los colores de la página, que se usa como ícono de la pestaña y en el encabezado.
-- **Diseño adaptable revisado.** Se comprobó la página en anchos de 360, 390, 768, 1024 y 1440 píxeles, con y sin ventanas abiertas, sin que ninguna caja se desborde.
-- **Código ordenado por responsabilidad.** El servidor pasa de dos archivos a un paquete `transcriber/` con partes separadas para el audio, la transcripción, la separación por hablante, el texto, los archivos y la web. La página pasa de un solo HTML de 3600 líneas a una plantilla, una hoja de estilos y módulos de JavaScript. La transcripción y la separación por hablante dan exactamente el mismo resultado que antes.
-- **Sin Bootstrap.** La página ya no descarga Bootstrap. Las pocas reglas que usaba ahora están en su propia hoja de estilos.
-- **Limpieza de la carpeta `uploads`.** Al arrancar se borran los restos de trabajos cortados de más de 12 horas. Antes quedaban para siempre cuando el servidor se reiniciaba a mitad de una transcripción.
-- **Configuración por variables.** Puerto, dirección, modo desarrollo y clave de sesión se pueden cambiar sin tocar el código. La clave de sesión ya no está escrita en el código.
+- **Más formatos de entrada.** Se aceptan MP3, MP4, M4A, WAV, OGG, Opus, WebM, FLAC, AAC, MOV y MKV.
+- **Puntuación limpia.** Los guiones largos que escribe Whisper se cambian por puntuación simple: entre dos números queda un guion normal («10-12») y una frase entre guiones queda entre comas.
+- **Logo propio.** Un logo en los colores de la página, que se usa como ícono de la pestaña y en el encabezado.
+- **Diseño adaptable.** La página se ve bien en teléfonos, tabletas y pantallas grandes, también con las ventanas abiertas.
+- **Código por módulos.** El servidor está organizado en el paquete `transcriber/`, con una parte para el audio, la transcripción, la separación por hablante, el texto, los archivos y la web. La página se divide en plantilla, hoja de estilos y módulos de JavaScript.
+- **Limpieza automática.** Al arrancar se borran de la carpeta `uploads` los restos de trabajos interrumpidos con más de 12 horas.
+- **Configuración por variables.** Puerto, dirección, modo desarrollo y clave de sesión se configuran con variables de entorno.
 - **Pruebas automáticas.** Pruebas del texto, del audio, de los filtros, del agrupamiento por hablante, del trabajo completo y de las rutas, que corren sin GPU. Se ejecutan en GitHub Actions en cada cambio.
 - **Documentación.** README en español e inglés, este historial, licencia MIT y lista de dependencias.
 
@@ -29,7 +28,7 @@ El formato sigue la convención de [Keep a Changelog](https://keepachangelog.com
 - **Formato por hablante.** Un párrafo numerado por cada turno, con su hablante y su rango de tiempo. El formato clásico de bloques de 30 segundos sigue disponible y se elige en una ventana con vista previa.
 - **Texto en vivo.** El servidor envía los segmentos a medida que transcribe y la página arma el texto en el formato elegido.
 - **Mejor modelo con GPU.** Con una GPU de 6 GB o más se usa el modelo `turbo` de Whisper.
-- **Saltar silencios.** El detector de voz Silero evita transcribir los silencios largos, donde Whisper solía inventar frases.
+- **Saltar silencios.** El detector de voz Silero evita transcribir los silencios largos, donde Whisper puede inventar frases.
 - **Texto más limpio.** Se descartan las frases típicas de subtítulos de YouTube y se bloquean los caracteres de otros alfabetos.
 - **Trabajo cancelado al cerrar la página.** Si el navegador se desconecta, el servidor deja de transcribir antes de la siguiente parte.
 - **Corrección de un bloqueo.** Un recorte de voz que pasaba del final del audio hacía que Whisper no terminara nunca.
