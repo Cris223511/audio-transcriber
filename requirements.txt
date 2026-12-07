@@ -1,0 +1,19 @@
+# Servidor web
+flask>=3.0
+flask-socketio>=5.3
+werkzeug>=3.0
+
+# Transcripción (carry_initial_prompt existe desde openai-whisper 20250625).
+# Con GPU NVIDIA conviene instalar torch y torchaudio desde https://pytorch.org con la versión de CUDA correcta.
+openai-whisper>=20250625
+torch>=2.1
+torchaudio>=2.1
+
+# Separación por hablante
+numpy>=1.26
+scipy>=1.11
+onnxruntime>=1.17
+huggingface_hub>=0.20
+
+# Opcional: detector de voz Silero que salta los silencios largos. Sin él la transcripción funciona igual.
+faster-whisper>=1.0

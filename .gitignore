@@ -1,28 +1,31 @@
-# Python
+# python y entornos virtuales
 __pycache__/
 *.py[cod]
-*.pyo
-.env
 venv/
 .venv/
 
-# Archivos de audio subidos
+# variables de entorno, nunca al repositorio
+.env
+
+# cachés de las pruebas y del revisor de estilo
+.pytest_cache/
+.ruff_cache/
+
+# archivos subidos al servidor: se borran solos al terminar cada trabajo
 uploads/
+
+# audios de prueba, pesados y privados
 *.mp3
+*.mp4
 *.wav
 *.m4a
 
-# Modelos de Whisper (pesados)
-~/.cache/whisper/
-
-# IDE
+# basura que dejan el sistema y los editores
+.DS_Store
+Thumbs.db
 .vscode/
 .idea/
 
-# OS
-.DS_Store
-Thumbs.db
-
-# Claude Code
+# configuración local de Claude Code
 .claude/
 CLAUDE.md

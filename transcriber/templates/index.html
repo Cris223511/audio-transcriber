@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Transcribe audio y video en español con Whisper y separa el texto por hablante.">
+    <meta name="theme-color" content="#111113">
+    <title>Transcriptor</title>
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='img/favicon.svg') }}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='img/favicon-32.png') }}">
+    <link rel="apple-touch-icon" href="{{ url_for('static', filename='img/apple-touch-icon.png') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}?v={{ app_version }}">
+    <!-- Librerías globales: Socket.IO (window.io) y jsPDF (window.jspdf) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.2/socket.io.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+
+<body>
+    <div class="app">
+        <div class="header">
+            <div class="header-left">
+                <img class="brand-logo" src="{{ url_for('static', filename='img/logo.svg') }}" alt="" width="40" height="40">
+                <div class="brand-text">
+                    <h1>Transcriptor</h1>
+                    <p>Audio y video a texto, separado por hablante</p>
+                </div>
+            </div>
+            <div class="mode-toggle" role="group" aria-label="Modo">
+                <button type="button" class="mode-btn active" id="modeSingle" aria-pressed="true">Individual</button>
+                <button type="button" class="mode-btn" id="modeQueue" aria-pressed="false">Cola</button>
+            </div>
+        </div>
+
+        <div class="main-grid">
+            <div class="left-panel">
+                <div class="card">
+                    <div class="card-label">Subir archivo<span id="labelMultiple" style="display:none">s</span></div>
+                    <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="Seleccionar archivo de audio o video">
+                        <div class="dropzone-icon">
+                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+                            </svg>
+                        </div>
+                        <p class="dropzone-text">
+                            <strong>Arrastra aquí</strong>
+                            <span id="dropHint">o clic para seleccionar</span>
+                        </p>
+                    </div>
+                    <input type="file" id="fileInput" accept=".mp3,.mp4,.m4a,.wav,.ogg,.opus,.webm,.flac,.aac,.mov,.mkv,audio/*,video/*">
+
+                    <div class="single-file" id="singleFile">
+                        <div class="single-file-icon">
+                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3" />
+                            </svg>
+                        </div>
+                        <div class="single-file-info">
+                            <div class="single-file-name" id="singleFileName"></div>
+                            <div class="single-file-size" id="singleFileSize"></div>
+                        </div>
+                        <button type="button" class="btn-info" id="singleFileInfo" title="Ver detalles" aria-label="Ver detalles del archivo">
+                            <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                        </button>
+                        <button type="button" class="single-file-remove" id="singleFileRemove" title="Quitar archivo" aria-label="Quitar archivo">
+                            <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                        </button>
+                    </div>
+
+                    <div class="queue-section" id="queueSection">
+                        <div class="queue-header">
+                            <span class="queue-title">Cola de archivos</span>
+                            <span class="queue-count" id="queueCount">0</span>
+                        </div>
+                        <div class="queue-list" id="queueList"></div>
+                    </div>
+
+                    <div class="format-row">
+                        <span class="format-row-label">Formato</span>
+                        <span class="format-row-value" id="formatValue">Por hablante · Auto</span>
+                        <button type="button" class="format-row-btn" id="btnFormat" aria-haspopup="dialog">Cambiar</button>
+                    </div>
+
+                    <div class="vocab-field">
+                        <label class="vocab-label" for="vocabInput">Palabras clave <span class="vocab-optional">(opcional)</span></label>
+                        <input type="text" class="vocab-input" id="vocabInput" maxlength="200" autocomplete="off"
+                            placeholder="Nombres, siglas o términos técnicos" aria-describedby="vocabHint">
+                        <div class="vocab-hint" id="vocabHint">Separadas por comas. Ayudan a escribir bien nombres poco comunes.</div>
+                    </div>
+
+                    <button type="button" class="btn-start" id="btnStart" disabled>Iniciar</button>
+
+                    <div class="progress-mini" id="progressMini">
+                        <div class="progress-mini-header">
+                            <span id="progressLabel">Procesando...</span>
+                            <span id="progressPercent">0%</span>
+                        </div>
+                        <div class="progress-mini-track" id="progressTrack" role="progressbar" aria-label="Progreso" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                            <div class="progress-mini-fill" id="progressFill"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card log-card">
+                    <div class="card-label">Registro</div>
+                    <div class="log-box" id="logBox" role="log" aria-live="polite">
+                        <div class="log-empty" id="logEmpty">
+                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                            </svg>
+                            <span>Sin actividad</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="right-panel">
+                <div class="tabs-container" id="tabsContainer">
+                    <div class="tabs-row">
+                        <div class="tabs-header" id="tabsHeader" role="tablist" aria-label="Transcripciones" aria-orientation="horizontal"></div>
+                        <button type="button" class="btn-tabs-clear" id="btnClearAll" title="Borrar todo" aria-label="Borrar todo">
+                            <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                            </svg>
+                        </button>
+                    </div>
+                    <div id="tabsContent"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: detalles del archivo -->
+    <div class="file-modal-overlay" id="fileModalOverlay" aria-hidden="true">
+        <div class="file-modal" role="dialog" aria-modal="true" aria-labelledby="fileModalTitle" tabindex="-1">
+            <div class="file-modal-header">
+                <span class="file-modal-title" id="fileModalTitle">Detalles del archivo</span>
+                <button type="button" class="file-modal-close" data-close-modal aria-label="Cerrar">
+                    <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+            <div id="fileModalBody"></div>
+        </div>
+    </div>
+
+    <!-- Modal: descargar -->
+    <div class="file-modal-overlay" id="downloadModalOverlay" aria-hidden="true">
+        <div class="file-modal dl-modal" role="dialog" aria-modal="true" aria-labelledby="dlTitle" aria-describedby="dlSubtitle" tabindex="-1">
+            <div class="file-modal-header">
+                <div class="file-modal-heading">
+                    <span class="file-modal-title" id="dlTitle">Descargar</span>
+                    <span class="file-modal-subtitle" id="dlSubtitle"></span>
+                </div>
+                <button type="button" class="file-modal-close" data-close-modal aria-label="Cerrar">
+                    <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+            <ul class="dl-list" id="dlList" aria-label="Archivos a descargar" hidden></ul>
+            <div class="dl-options">
+                <button type="button" class="dl-option" data-download-format="txt" data-autofocus>
+                    <span class="dl-option-icon">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                    </span>
+                    <span class="dl-option-text">
+                        <span class="dl-option-title">Texto plano (TXT)</span>
+                        <span class="dl-option-desc">Para editar o pegar en otro documento</span>
+                    </span>
+                </button>
+                <button type="button" class="dl-option" data-download-format="pdf">
+                    <span class="dl-option-icon">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+                    </span>
+                    <span class="dl-option-text">
+                        <span class="dl-option-title">Documento PDF</span>
+                        <span class="dl-option-desc">A4 con formato y numeración de páginas</span>
+                    </span>
+                </button>
+            </div>
+            <div class="file-modal-actions">
+                <button type="button" class="btn-modal" data-close-modal>Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: formato de salida -->
+    <div class="file-modal-overlay" id="formatModalOverlay" aria-hidden="true">
+        <div class="file-modal fmt-modal" role="dialog" aria-modal="true" aria-labelledby="fmtTitle" tabindex="-1">
+            <div class="file-modal-header">
+                <div class="file-modal-heading">
+                    <span class="file-modal-title" id="fmtTitle">Formato de salida</span>
+                    <span class="file-modal-subtitle">Elige cómo se organiza el texto transcrito.</span>
+                </div>
+                <button type="button" class="file-modal-close" data-close-modal aria-label="Cerrar">
+                    <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+            <div class="fmt-options" id="fmtOptions" role="radiogroup" aria-labelledby="fmtTitle">
+                <div class="fmt-option" role="radio" aria-checked="true" tabindex="0" data-format="speakers" aria-describedby="fmtDescSpeakers">
+                    <span class="fmt-check" aria-hidden="true">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>
+                    </span>
+                    <div class="fmt-option-head">
+                        <span class="fmt-option-title">Por hablante</span>
+                        <span class="fmt-badge">Recomendado</span>
+                    </div>
+                    <div class="fmt-option-desc" id="fmtDescSpeakers">Detecta quién habla y agrupa cada intervención con su rango de tiempo.</div>
+                </div>
+                <div class="fmt-option" role="radio" aria-checked="false" tabindex="-1" data-format="classic" aria-describedby="fmtDescClassic">
+                    <span class="fmt-check" aria-hidden="true">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>
+                    </span>
+                    <div class="fmt-option-head">
+                        <span class="fmt-option-title">Clásico</span>
+                    </div>
+                    <div class="fmt-option-desc" id="fmtDescClassic">Bloques fijos de 30 segundos con el formato S / Vocero.</div>
+                </div>
+            </div>
+            <div id="fmtSpeakers">
+                <div class="fmt-section-label" id="fmtSpeakersLabel">Número de hablantes</div>
+                <div class="segmented" id="fmtSpeakersGroup" role="radiogroup" aria-labelledby="fmtSpeakersLabel">
+                    <button type="button" role="radio" aria-checked="true" tabindex="0" data-speakers="auto">Auto</button>
+                    <button type="button" role="radio" aria-checked="false" tabindex="-1" data-speakers="2">2</button>
+                    <button type="button" role="radio" aria-checked="false" tabindex="-1" data-speakers="3">3</button>
+                    <button type="button" role="radio" aria-checked="false" tabindex="-1" data-speakers="4">4</button>
+                    <button type="button" role="radio" aria-checked="false" tabindex="-1" data-speakers="5">5</button>
+                    <button type="button" role="radio" aria-checked="false" tabindex="-1" data-speakers="6">6</button>
+                </div>
+                <div class="fmt-hint">Si sabes cuántas personas hablan, indicarlo mejora la precisión. Se aplica a las próximas transcripciones.</div>
+            </div>
+            <div class="fmt-section-label">
+                <span>Vista previa</span>
+                <span class="fmt-caption" id="fmtCaption"></span>
+            </div>
+            <div class="fmt-preview" id="fmtPreview" aria-label="Vista previa del formato"></div>
+            <div class="file-modal-actions">
+                <button type="button" class="btn-modal" data-close-modal>Cancelar</button>
+                <button type="button" class="btn-modal primary" id="fmtAccept">Aceptar</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+        </svg>
+        <span id="toastText"></span>
+    </div>
+
+    <script type="module" src="{{ url_for('static', filename='js/main.js') }}?v={{ app_version }}"></script>
+</body>
+
+</html>

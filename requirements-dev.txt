@@ -1,0 +1,4 @@
+# Pruebas y revisión de estilo. Las pruebas no necesitan GPU ni modelos descargados.
+-r requirements.txt
+pytest>=8
+ruff>=0.5

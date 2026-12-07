@@ -1,0 +1,26 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Instalar ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      # Sin torch ni whisper: las pruebas que los necesitan se omiten solas
+      - name: Instalar dependencias
+        run: pip install numpy scipy flask flask-socketio pytest ruff
+      - name: Revisar estilo
+        run: ruff check .
+      - name: Pruebas
+        run: pytest -q
+      - name: Revisar sintaxis del JavaScript
+        run: for f in transcriber/static/js/*.js; do node --input-type=module --check < "$f"; done

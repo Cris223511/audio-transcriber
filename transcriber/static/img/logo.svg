@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="Transcriptor">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="1024" x2="1024" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#0b6b57"/>
+      <stop offset="0.55" stop-color="#1f9c7e"/>
+      <stop offset="1" stop-color="#4fd8b0"/>
+    </linearGradient>
+  </defs>
+  <!-- Fondo -->
+  <rect width="1024" height="1024" rx="232" fill="url(#bg)"/>
+  <!-- Onda de audio -->
+  <g stroke="#fff" stroke-width="56" stroke-linecap="round">
+    <line x1="196" y1="380" x2="196" y2="500"/>
+    <line x1="290" y1="315" x2="290" y2="565"/>
+    <line x1="384" y1="250" x2="384" y2="630"/>
+    <line x1="478" y1="195" x2="478" y2="685"/>
+    <line x1="572" y1="260" x2="572" y2="620"/>
+    <line x1="666" y1="320" x2="666" y2="560"/>
+    <line x1="760" y1="380" x2="760" y2="500"/>
+  </g>
+  <!-- Insignia de texto: el hueco usa el mismo degradado para separarla de la onda -->
+  <circle cx="736" cy="736" r="180" fill="url(#bg)"/>
+  <circle cx="736" cy="736" r="148" fill="#fff"/>
+  <circle cx="736" cy="736" r="119" fill="#34c79c"/>
+  <g stroke="#fff" stroke-width="28" stroke-linecap="round">
+    <line x1="670" y1="686" x2="802" y2="686"/>
+    <line x1="670" y1="736" x2="802" y2="736"/>
+    <line x1="670" y1="786" x2="752" y2="786"/>
+  </g>
+</svg>

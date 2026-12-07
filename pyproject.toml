@@ -1,0 +1,22 @@
+[project]
+name = "transcriptor"
+version = "2.0.0"
+description = "Transcribe audio y video en español con Whisper y separa el texto por hablante."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+extend-exclude = ["uploads"]
+
+[tool.ruff.lint]
+# Errores, avisos, orden de imports, errores probables (bugbear), sintaxis moderna y reglas propias de ruff
+select = ["E", "F", "W", "I", "B", "UP", "RUF"]
+# RUF001-003: las comillas tipográficas del español son intencionales.
+# RUF046: int(round(x)) se deja porque x puede ser un float de numpy.
+ignore = ["RUF001", "RUF002", "RUF003", "RUF046"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
