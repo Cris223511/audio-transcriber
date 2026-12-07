@@ -32,8 +32,7 @@
 </p>
 
 <p align="center">
-  <img src="assets/screenshots/formato.png" alt="ventana para elegir el formato de salida" width="70%">
-  <img src="assets/screenshots/movil.png" alt="la página en un teléfono" width="26%">
+  <img src="assets/screenshots/formato-y-movil.png" alt="ventana para elegir el formato de salida y la página en un teléfono" width="100%">
 </p>
 
 ## Características

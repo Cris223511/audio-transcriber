@@ -32,8 +32,7 @@
 </p>
 
 <p align="center">
-  <img src="assets/screenshots/formato.png" alt="output format dialog" width="70%">
-  <img src="assets/screenshots/movil.png" alt="the page on a phone" width="26%">
+  <img src="assets/screenshots/formato-y-movil.png" alt="output format dialog and the page on a phone" width="100%">
 </p>
 
 The interface is in Spanish, like the transcriptions it produces.
